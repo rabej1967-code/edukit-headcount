@@ -681,9 +681,9 @@ tr.ew-row td.fa{background:#fff5f5!important}
           </div>
         </div>
         <div class="admin-card">
-          <div class="ac-hdr navy">📋 Log Aktiviti</div>
+          <div class="ac-hdr navy" style="justify-content:space-between">📋 Log Aktiviti<button id="clearLogBtn" onclick="clearActLog()" style="display:none;background:rgba(220,38,38,.2);border:1px solid rgba(252,165,165,.4);color:#fca5a5;font-family:inherit;font-size:9px;font-weight:700;padding:4px 10px;border-radius:6px;cursor:pointer">🗑 Padam Semua</button></div>
           <div class="ac-body" style="padding:0">
-            <table class="log-tbl"><thead><tr><th>MASA</th><th>PENGGUNA</th><th>PERANAN</th><th>TINDAKAN</th></tr></thead><tbody id="actLog"></tbody></table>
+            <table class="log-tbl"><thead><tr><th>MASA</th><th>PENGGUNA</th><th>PERANAN</th><th>TINDAKAN</th><th></th></tr></thead><tbody id="actLog"></tbody></table>
           </div>
         </div>
         <div class="admin-card">
@@ -1846,16 +1846,35 @@ function confirmReset() {
 
 // ── LOG ───────────────────────────────────────────────────────
 function logAct(action) {
-  actLogs.unshift({time:new Date().toLocaleTimeString('ms-MY'),user:currentUser?.name||'—',role:currentUser?.role||'—',action});
+  actLogs.unshift({id:Date.now()+Math.random(),time:new Date().toLocaleTimeString('ms-MY'),user:currentUser?.fullname||currentUser?.name||currentUser?.username||'—',role:currentUser?.role||'—',action});
   if(actLogs.length>50)actLogs.pop();
+  renderActLog();
+}
+function renderActLog() {
   const el=document.getElementById('actLog'); if(!el)return;
-  el.innerHTML=actLogs.slice(0,15).map(l=>`
+  const canDel = !!currentUser && currentUser.role==='admin';
+  const clr=document.getElementById('clearLogBtn'); if(clr) clr.style.display = (canDel && actLogs.length) ? 'inline-block' : 'none';
+  el.innerHTML = actLogs.length ? actLogs.slice(0,15).map(l=>`
     <tr>
       <td style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--muted)">${l.time}</td>
       <td style="font-size:9px;font-weight:600">${l.user}</td>
       <td><span style="font-size:8px;font-weight:700;padding:1px 5px;border-radius:7px;background:${ROLE_BG[l.role]||'#f1f5f9'};color:${ROLE_COL[l.role]||'#64748b'}">${ROLE_LBL[l.role]||l.role}</span></td>
       <td style="font-size:9px">${l.action}</td>
-    </tr>`).join('');
+      <td style="width:34px;text-align:center">${canDel?`<button class="ab dl-b" style="width:24px;height:24px;font-size:11px" title="Padam rekod log ini" onclick="delLog(${l.id})">🗑</button>`:''}</td>
+    </tr>`).join('') : `<tr><td colspan="5" style="text-align:center;padding:14px;color:var(--muted);font-size:10px">Tiada rekod log</td></tr>`;
+}
+function delLog(id) {
+  if (!currentUser || currentUser.role!=='admin') { toast('Hanya Admin boleh padam log','error'); return; }
+  const l = actLogs.find(x=>x.id===id); if(!l) return;
+  if (!confirm(`Padam rekod log ini?\n\n${l.time} — ${l.action}`)) return;
+  actLogs = actLogs.filter(x=>x.id!==id);
+  renderActLog(); toast('Rekod log dipadam ✓','info');
+}
+function clearActLog() {
+  if (!currentUser || currentUser.role!=='admin') { toast('Hanya Admin boleh padam log','error'); return; }
+  if (!actLogs.length) return;
+  if (!confirm(`Padam SEMUA ${actLogs.length} rekod log aktiviti?\n\nTindakan ini tidak boleh dibuat asal.`)) return;
+  actLogs = []; renderActLog(); toast('Semua rekod log dipadam ✓','info');
 }
 
 // ── NAVIGATION ────────────────────────────────────────────────
