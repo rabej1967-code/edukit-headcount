@@ -274,6 +274,20 @@ tr.ew-row td.fh,tr.ew-row td.fn,tr.ew-row td.fk{background:#fff5f5!important}
 .add-row{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;padding:6px;border:1.5px dashed var(--border);background:transparent;color:var(--muted);font-family:'Sora',sans-serif;font-size:10px;cursor:pointer;border-radius:0 0 var(--r) var(--r);transition:all .15s}
 .add-row:hover{background:var(--teal-lt);color:var(--teal);border-color:var(--teal)}
 
+/* Aksi column (sticky kanan) + undo */
+thead th.fa{position:sticky;right:0;z-index:20;background:#1e3a5f;min-width:74px;border-left:2px solid rgba(8,145,178,.5)}
+tbody td.fa{position:sticky;right:0;z-index:5;background:#fff;border-left:2px solid rgba(8,145,178,.3);white-space:nowrap;padding:3px 6px}
+tbody tr:nth-child(even) td.fa{background:#fafbfd}
+tbody tr:hover td.fa{background:#f0f6ff}
+tr.ew-row td.fa{background:#fff5f5!important}
+.ab{border:1.5px solid var(--border);background:#fff;width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:13px;line-height:1;transition:all .15s;margin:0 1px;touch-action:manipulation}
+.ab.ed-b{color:var(--teal);border-color:var(--teal)}.ab.ed-b:hover{background:var(--teal-lt)}
+.ab.dl-b{color:var(--red);border-color:var(--red)}.ab.dl-b:hover{background:var(--red-lt)}
+.undo-btn{background:var(--gold);border:none;color:#fff;font-family:'Sora',sans-serif;font-size:10px;font-weight:700;padding:5px 11px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.undo-btn:disabled{opacity:.35;cursor:not-allowed}
+.undo-btn:not(:disabled):hover{background:#b45309}
+.pg-exp{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.pg-exp .lbl{font-size:9px;font-weight:600;color:var(--muted)}
 /* ══ EW TABLE ═════════════════════════════════════════════ */
 .ew-wrap{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
 .ew-hdr{background:linear-gradient(135deg,#7f1d1d,#dc2626);padding:10px 14px}
@@ -525,6 +539,7 @@ tr.ew-row td.fh,tr.ew-row td.fn,tr.ew-row td.fk{background:#fff5f5!important}
   <!-- DASHBOARD -->
   <div id="page-dashboard" class="page active">
     <div class="level-bar"><span class="lv-lbl">Tingkatan:</span><div id="lf0"></div><button class="add-lv" onclick="openAddLevel()">+ Tambah</button></div>
+    <div class="pg-exp"><span class="lbl">Rumusan:</span><button class="t-exp" onclick="exportSummary('dashboard','csv')">📤 Eksport Rumusan (CSV)</button><button class="t-exp" style="color:var(--navy);border-color:var(--navy)" onclick="exportSummary('dashboard','print')">🖨 Cetak / PDF</button></div>
 
     <!-- Dashboard top row: Logo + Gloss -->
     <div class="dash-top-row">
@@ -555,6 +570,7 @@ tr.ew-row td.fh,tr.ew-row td.fn,tr.ew-row td.fk{background:#fff5f5!important}
   <!-- REKOD -->
   <div id="page-rekod" class="page">
     <div class="level-bar"><span class="lv-lbl">Tingkatan:</span><div id="lf1"></div></div>
+    <div class="pg-exp"><span class="lbl">Rumusan:</span><button class="t-exp" onclick="exportSummary('rekod','csv')">📤 Eksport Rumusan (CSV)</button><button class="t-exp" style="color:var(--navy);border-color:var(--navy)" onclick="exportSummary('rekod','print')">🖨 Cetak / PDF</button></div>
     <div class="tbl-wrap">
       <div class="tbl-hdr">
         <h2>📋 Rekod Progres <span id="recCount" style="font-size:9px;color:rgba(255,255,255,.4);font-weight:400"></span></h2>
@@ -568,6 +584,7 @@ tr.ew-row td.fh,tr.ew-row td.fn,tr.ew-row td.fk{background:#fff5f5!important}
           <select class="t-sel" id="fj" onchange="renderTable()">
             <option value="">J</option><option value="L">Lelaki</option><option value="P">Perempuan</option>
           </select>
+          <button class="undo-btn" id="undoBtn" title="Batalkan tindakan terakhir (Ctrl+Z)" onclick="undoAction()" disabled>↩ Undo</button>
           <button class="ibtn" id="addStuBtn" title="Tambah pelajar" onclick="addStudent()">＋</button>
         </div>
       </div>
@@ -584,12 +601,14 @@ tr.ew-row td.fh,tr.ew-row td.fn,tr.ew-row td.fk{background:#fff5f5!important}
   <!-- ANALISIS -->
   <div id="page-analisis" class="page">
     <div class="level-bar"><span class="lv-lbl">Tingkatan:</span><div id="lf2"></div></div>
+    <div class="pg-exp"><span class="lbl">Rumusan:</span><button class="t-exp" onclick="exportSummary('analisis','csv')">📤 Eksport Rumusan (CSV)</button><button class="t-exp" style="color:var(--navy);border-color:var(--navy)" onclick="exportSummary('analisis','print')">🖨 Cetak / PDF</button></div>
     <div class="cg" style="grid-template-columns:repeat(4,1fr)" id="analisisGrid"></div>
   </div>
 
   <!-- EW -->
   <div id="page-ew" class="page">
     <div class="level-bar"><span class="lv-lbl">Tingkatan:</span><div id="lf3"></div></div>
+    <div class="pg-exp"><span class="lbl">Rumusan:</span><button class="t-exp" onclick="exportSummary('ew','csv')">📤 Eksport Rumusan (CSV)</button><button class="t-exp" style="color:var(--navy);border-color:var(--navy)" onclick="exportSummary('ew','print')">🖨 Cetak / PDF</button></div>
     <div class="kpi-strip" style="grid-template-columns:repeat(3,1fr)" id="ewKpis"></div>
     <div class="ew-wrap">
       <div class="ew-hdr"><h3>🚨 Early Warning System</h3><p>Pelajar yang markah AR terakhir menurun melebihi ambang yang ditetapkan</p></div>
@@ -707,6 +726,20 @@ tr.ew-row td.fh,tr.ew-row td.fn,tr.ew-row td.fk{background:#fff5f5!important}
     <div class="fr"><label class="fl">Senarai Kelas (koma)</label><input class="fi" id="lvClass" placeholder="cth: 5A, 5B, 5C"></div>
     <div style="font-size:9px;color:var(--muted);margin-bottom:8px">💡 Klik 2× pada butang untuk edit nama</div>
     <div class="mbtns"><button class="mbtn c" onclick="closeModal('lvModal')">Batal</button><button class="mbtn p" onclick="confirmAddLevel()">Tambah</button></div>
+  </div>
+</div>
+<div class="mo" id="stuModal">
+  <div class="modal">
+    <h3>✏️ Edit Pelajar</h3>
+    <input type="hidden" id="esId">
+    <div class="fr"><label class="fl">Nama Pelajar</label><input class="fi" id="esName" onkeydown="if(event.key==='Enter')saveEditStu()"></div>
+    <div class="fr"><label class="fl">Kelas</label><input class="fi" id="esKelas" onkeydown="if(event.key==='Enter')saveEditStu()"></div>
+    <div class="fr"><label class="fl">Jantina</label><select class="fs" id="esJ"><option value="L">Lelaki (L)</option><option value="P">Perempuan (P)</option></select></div>
+    <div class="mbtns">
+      <button class="mbtn" style="background:var(--red-lt);color:var(--red);margin-right:auto" onclick="delStuFromModal()">🗑 Padam</button>
+      <button class="mbtn c" onclick="closeModal('stuModal')">Batal</button>
+      <button class="mbtn p" onclick="saveEditStu()">Simpan</button>
+    </div>
   </div>
 </div>
 <div class="mo" id="euModal">
@@ -1018,7 +1051,7 @@ function buildTableHeader() {
   }
   html += `<th class="th-etr">ETR<br><small>Target</small></th>
     <th class="th-diff">AR${NUM_OTR}−ETR</th>
-    <th style="width:22px"></th>`;
+    <th class="fa">AKSI</th>`;
   const thead = document.getElementById('rekodThead');
   if (thead) thead.innerHTML = `<tr>${html}</tr>`;
 
@@ -1128,6 +1161,7 @@ function applyPerms() {
   const ab = document.getElementById('addStuBtn'), arb = document.getElementById('addRowBtn');
   if (ab)  ab.style.display  = show ? 'flex' : 'none';
   if (arb) arb.style.display = show ? 'flex' : 'none';
+  document.querySelectorAll('.pg-exp').forEach(b => b.style.display = canDo('exportData') ? 'flex' : 'none');
   document.querySelectorAll('.t-imp').forEach(b => b.style.display = canDo('importData') ? 'flex' : 'none');
 }
 
@@ -1374,13 +1408,41 @@ function renderTable() {
     tds += `
       <td class="td-etr">${numInp(s.id,'etr','',s.etr,'var(--blue-dk)',ro_m)}</td>
       <td>${dh(c.dEtr, `AR${NUM_OTR}−ETR`)}</td>
-      <td>${canDo('tambahPadam')?`<button onclick="delStu(${s.id})" title="Padam" style="background:none;border:none;cursor:pointer;color:var(--border);font-size:11px;transition:color .15s" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--border)'">✕</button>`:''}</td>`;
+      <td class="fa">${(canDo('editNama')?`<button class="ab ed-b" onclick="openEditStu(${s.id})" title="Edit nama pelajar">✏️</button>`:'')+(canDo('tambahPadam')?`<button class="ab dl-b" onclick="delStu(${s.id})" title="Padam pelajar ini">🗑</button>`:'')}</td>`;
 
     return `<tr draggable="true" data-id="${s.id}" class="${ewCls.trim()}"
       ondragstart="onDS(event,${s.id})" ondragover="onDO(event,${s.id})" ondragend="onDE(event)" ondrop="onDr(event,${s.id})">
       ${tds}</tr>`;
   }).join('');
 }
+
+// ── UNDO ──────────────────────────────────────────────────────
+let undoStack = [];
+function pushUndo(label) {
+  undoStack.push({label, students: JSON.stringify(students), nextId});
+  if (undoStack.length > 40) undoStack.shift();
+  updUndoBtn();
+}
+function updUndoBtn() {
+  const b = document.getElementById('undoBtn'); if (!b) return;
+  b.disabled = !undoStack.length;
+  b.textContent = undoStack.length ? `↩ Undo (${undoStack.length})` : '↩ Undo';
+  b.title = undoStack.length ? 'Batalkan: ' + undoStack[undoStack.length-1].label + ' (Ctrl+Z)' : 'Tiada tindakan untuk dibatalkan';
+}
+function undoAction() {
+  const u = undoStack.pop(); if (!u) { toast('Tiada tindakan untuk dibatalkan','info'); return; }
+  students = JSON.parse(u.students).map(st => makeStu(st.id, st.n, st.j, st.k, st.tov, st.etr, st.otrs, st.ars));
+  nextId = u.nextId;
+  updUndoBtn(); renderAll(); markUnsaved(); logAct('Undo: ' + u.label);
+  toast('Dibatalkan: ' + u.label + ' ↩', 'info');
+}
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z' && currentUser) {
+    const t = e.target && e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return; // biar undo teks biasa
+    e.preventDefault(); undoAction();
+  }
+});
 
 // ── CRUD ──────────────────────────────────────────────────────
 function updNum(inp) {
@@ -1391,6 +1453,9 @@ function updNum(inp) {
   if (isNaN(val)) { const s=students.find(x=>x.id===sid); if(s){ if(field==='otr')inp.value=s.otrs[+sub]; else if(field==='ar')inp.value=s.ars[+sub]; else inp.value=s[field]||0; } return; }
   if (!canDo('editMarkah')) { toast('Tiada kebenaran edit markah','error'); return; }
   const s = students.find(x => x.id === sid); if (!s) return;
+  const prev = field==='otr' ? s.otrs[+sub] : field==='ar' ? s.ars[+sub] : s[field];
+  if (+prev === val) return;
+  pushUndo('Ubah markah ' + s.n);
   if (field === 'otr') {
     s.otrs[+sub] = val;
   } else if (field === 'ar') {
@@ -1408,12 +1473,17 @@ function updNum(inp) {
 function updStr(id, field, val) {
   if (!canDo('editNama')) { toast('Tiada kebenaran edit nama','error'); return; }
   const s = students.find(x => x.id === id); if (!s) return;
+  if (field === 'n' && !val.trim()) { toast('Nama tidak boleh kosong','error'); renderTable(); return; }
+  if (s[field] === val) return;
+  pushUndo('Ubah ' + (field==='n'?'nama':'jantina') + ' ' + s.n);
   s[field] = val; markUnsaved();
   clearTimeout(window._rt); window._rt = setTimeout(() => renderTable(), 300);
 }
 function updKelas(id, val) {
   if (!canDo('editNama')) { toast('Tiada kebenaran edit nama','error'); return; }
   const s = students.find(x => x.id === id); if (!s) return;
+  if (!val.trim() || s.k === val.trim()) { renderTable(); return; }
+  pushUndo('Ubah kelas ' + s.n);
   s.k = val.trim();
   const l = lv(); if (l && !l.classes.includes(s.k)) l.classes.push(s.k);
   markUnsaved(); clearTimeout(window._rt);
@@ -1422,15 +1492,53 @@ function updKelas(id, val) {
 function addStudent() {
   if (!canDo('tambahPadam')) { toast('Tiada kebenaran','error'); return; }
   const l = lv(); const k = l && l.classes.length ? l.classes[0] : '4A';
+  pushUndo('Tambah pelajar');
   students.push(makeStu(nextId++, 'Pelajar Baru', 'L', k, 50, 100));
-  renderTable(); markUnsaved(); logAct('Tambah pelajar');
+  renderTable(); renderCG(); renderKPIs(); renderEW(); markUnsaved(); logAct('Tambah pelajar');
   const sc = document.querySelector('.tbl-scroll'); if (sc) sc.scrollTop = sc.scrollHeight;
-  toast('Pelajar ditambah ✓', 'info');
+  const ins = document.querySelectorAll('#stbody input.en'); const last = ins[ins.length-1];
+  if (last) { last.focus(); last.select(); }
+  toast('Pelajar ditambah — taip nama. Salah tambah? tekan ↩ Undo', 'info');
 }
 function delStu(id) {
-  if (!canDo('tambahPadam') || !confirm('Padam pelajar ini?')) return;
+  if (!canDo('tambahPadam')) { toast('Tiada kebenaran','error'); return; }
+  const st = students.find(s => s.id === id); if (!st) return;
+  if (!confirm(`Padam pelajar "${st.n}" (${st.k})?\n\nJika tersalah, tekan ↩ Undo selepas ini.`)) return;
+  pushUndo('Padam ' + st.n);
   students = students.filter(s => s.id !== id);
-  renderTable(); renderCG(); renderKPIs(); renderEW(); markUnsaved(); logAct('Padam pelajar'); toast('Dipadam ✓','info');
+  renderTable(); renderCG(); renderKPIs(); renderEW(); renderAdminStats(); markUnsaved(); logAct('Padam pelajar: ' + st.n);
+  toast(`"${st.n}" dipadam — salah? tekan ↩ Undo`, 'info');
+}
+
+// ── EDIT PELAJAR (modal) ──────────────────────────────────────
+function openEditStu(id) {
+  if (!canDo('editNama')) { toast('Tiada kebenaran','error'); return; }
+  const s = students.find(x => x.id === id); if (!s) return;
+  document.getElementById('esId').value = id;
+  document.getElementById('esName').value = s.n;
+  document.getElementById('esKelas').value = s.k;
+  document.getElementById('esJ').value = s.j;
+  document.getElementById('stuModal').classList.add('open');
+  setTimeout(() => { const i = document.getElementById('esName'); i.focus(); i.select(); }, 80);
+}
+function saveEditStu() {
+  const id = +document.getElementById('esId').value;
+  const s = students.find(x => x.id === id); if (!s) return;
+  const n = document.getElementById('esName').value.trim();
+  const k = document.getElementById('esKelas').value.trim();
+  const j = document.getElementById('esJ').value;
+  if (!n || !k) { toast('Nama dan kelas wajib diisi','error'); return; }
+  if (n !== s.n || k !== s.k || j !== s.j) {
+    pushUndo('Edit ' + s.n);
+    s.n = n; s.k = k; s.j = j;
+    const l = lv(); if (l && !l.classes.includes(k)) l.classes.push(k);
+    markUnsaved(); logAct('Edit pelajar: ' + n);
+  }
+  closeModal('stuModal'); renderAll(); renderLvBtns(); toast('Pelajar dikemas kini ✓','success');
+}
+function delStuFromModal() {
+  const id = +document.getElementById('esId').value;
+  closeModal('stuModal'); delStu(id);
 }
 
 // ── ANALISIS ──────────────────────────────────────────────────
@@ -1497,6 +1605,7 @@ function renderEW() {
 function triggerImport() { if (!canDo('importData')) { toast('Tiada kebenaran','error'); return; } document.getElementById('fileInput').click(); }
 function handleImport(e) {
   const file = e.target.files[0]; if (!file) return;
+  pushUndo('Import ' + file.name);
   const reader = new FileReader();
   reader.onload = ev => {
     try {
@@ -1557,6 +1666,97 @@ function exportJSON() {
   a.href = 'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(data,null,2));
   a.download = `H2_backup_${new Date().toISOString().slice(0,10)}.json`;
   a.click(); logAct('Export JSON'); toast('JSON dieksport ✓','success');
+}
+
+// ── EKSPORT RUMUSAN PER PAGE ──────────────────────────────────
+function summaryData(page) {
+  const l = lv(); const lvl = l ? l.label : 'Semua';
+  const f1 = v => (v==null||isNaN(v)) ? '' : +(+v).toFixed(1);
+  const d = page==='dashboard' ? {title:'Dashboard — Ringkasan Progres Per Kelas', blocks:[]}
+          : page==='rekod' ? {title:'Rekod Progres Pelajar', blocks:[]}
+          : page==='analisis' ? {title:'Analisis Pencapaian Per Kelas', blocks:[]}
+          : {title:'Early Warning — Pelajar Perlu Perhatian', blocks:[]};
+  d.meta = [['Sekolah',sysInfo.school],['Subjek',sysInfo.subject],['Tahun / Sesi',sysInfo.year],['Ketua Panitia',sysInfo.panel],['Tingkatan',lvl],['Bilangan OTR',NUM_OTR],['Tarikh Eksport',new Date().toLocaleDateString('ms-MY')]];
+  const list = lvStu().map(cmp); const n = list.length;
+  const pct = v => n ? +((v/n)*100).toFixed(1) : 0;
+  if (page==='dashboard') {
+    const cap1 = list.filter(s => s.pairs[0]?.dAR_OTR >= 0).length;
+    const capL = list.filter(s => s.pairs[NUM_OTR-1]?.dAR_OTR >= 0).length;
+    const ew = list.filter(s => s.ew).length;
+    const avgR = n ? +(list.reduce((a,s)=>a+(s.pairs[0]?.ar||0)-s.tov,0)/n).toFixed(1) : 0;
+    d.blocks.push({name:'Ringkasan Keseluruhan', rows:[['Penunjuk','Nilai'],['Jumlah Pelajar',n],['Purata Naik (TOV → AR1)',avgR],['Capai OTR1 (bil)',cap1],['Capai OTR1 (%)',pct(cap1)],[`Capai OTR${NUM_OTR} (bil)`,capL],[`Capai OTR${NUM_OTR} (%)`,pct(capL)],['Early Warning (bil)',ew]]});
+    const h = ['Kelas','Bil Pelajar','TOV'];
+    for (let i=0;i<NUM_OTR;i++) h.push(`OTR${i+1}`,`AR${i+1}`,`Capai OTR${i+1} (bil)`,`Capai OTR${i+1} (%)`);
+    h.push('ETR','Early Warning');
+    const rows=[h];
+    getCS().forEach(c => { const r=[c.kls,c.n,c.tov]; c.pairs.forEach(p=>r.push(p.otr,p.ar,p.cap,p.pct)); r.push(c.etr,c.ew); rows.push(r); });
+    d.blocks.push({name:'Progres Per Kelas (purata)', rows});
+  }
+  if (page==='rekod') {
+    const h=['Bil','Nama','J','Kelas','TOV'];
+    for (let i=0;i<NUM_OTR;i++){ h.push(`OTR${i+1}`,`AR${i+1}`,`AR${i+1}-OTR${i+1}`); if(i>0) h.push(`AR${i+1}-AR${i}`); }
+    h.push('ETR',`AR${NUM_OTR}-ETR`,'Status');
+    const rows=[h];
+    filtered().map(cmp).forEach((s,i)=>{
+      const r=[i+1,s.n,s.j,s.k,s.tov];
+      s.pairs.forEach((p,j)=>{ r.push(f1(p.otr),f1(p.ar),f1(p.dAR_OTR)); if(j>0) r.push(f1(p.dAR_PREV)); });
+      r.push(s.etr,f1(s.dEtr), s.ew?'Early Warning':(s.pairs[0]?.dAR_OTR>=0?'Capai OTR1':'Tidak capai OTR1'));
+      rows.push(r);
+    });
+    d.blocks.push({name:'Rekod Pelajar (mengikut tapisan semasa)', rows});
+  }
+  if (page==='analisis') {
+    const h=['Kelas','Bil Pelajar'];
+    for (let i=0;i<NUM_OTR;i++) h.push(`AR${i+1} vs OTR${i+1} (purata)`,`Capai OTR${i+1} (%)`);
+    h.push(`AR${NUM_OTR} vs ETR`,'Status ETR','Early Warning');
+    const rows=[h];
+    getCS().forEach(c=>{ const r=[c.kls,c.n]; c.pairs.forEach(p=>r.push(f1(p.ar-p.otr),p.pct)); const dl=(c.pairs[NUM_OTR-1]?.ar||0)-c.etr; r.push(f1(dl),dl>=0?'Melebihi':'Belum capai',c.ew); rows.push(r); });
+    d.blocks.push({name:'Analisis Per Kelas', rows});
+  }
+  if (page==='ew') {
+    const ew = list.filter(s=>s.ew).sort((a,b)=>{const da=NUM_OTR>=2?(a.ars[NUM_OTR-1]||0)-(a.ars[NUM_OTR-2]||0):0, db=NUM_OTR>=2?(b.ars[NUM_OTR-1]||0)-(b.ars[NUM_OTR-2]||0):0; return da-db;});
+    const krit = ew.filter(s=>NUM_OTR>=2&&Math.abs((s.ars[NUM_OTR-1]||0)-(s.ars[NUM_OTR-2]||0))>20).length;
+    d.blocks.push({name:'Ringkasan Early Warning', rows:[['Penunjuk','Nilai'],['Perlu Perhatian (jatuh > '+EW_THRESH+' markah)',ew.length],['Kritikal (jatuh > 20 markah)',krit],['Perlu Dipantau',ew.length-krit]]});
+    const h=['Bil','Nama','Kelas','TOV','OTR1','AR1']; if(NUM_OTR>=2) h.push(`AR${NUM_OTR}-AR${NUM_OTR-1}`); h.push(`AR${NUM_OTR}-ETR`,'Status');
+    const rows=[h];
+    ew.forEach((s,i)=>{ const drop=NUM_OTR>=2?(s.ars[NUM_OTR-1]||0)-(s.ars[NUM_OTR-2]||0):0; const r=[i+1,s.n,s.k,s.tov,f1(s.otrs[0]),f1(s.ars[0])]; if(NUM_OTR>=2) r.push(f1(drop)); r.push(f1(s.dEtr), Math.abs(drop)>20?'Kritikal':'Perhatian'); rows.push(r); });
+    d.blocks.push({name:'Senarai Pelajar Early Warning', rows});
+  }
+  return d;
+}
+function exportSummary(page, mode) {
+  if (!canDo('exportData')) { toast('Tiada kebenaran export','error'); return; }
+  const d = summaryData(page);
+  const lvl = (lv()?.label || 'Semua').replace(/\s+/g,'_');
+  if (mode === 'print') {
+    const esc = x => String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    const tbl = rows => '<table>'+rows.map((r,i)=>'<tr>'+r.map(c=>i===0?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join('')+'</tr>').join('')+'</table>';
+    const html = `<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8"><title>${esc(d.title)}</title><style>
+      body{font-family:Arial,sans-serif;color:#0f172a;margin:24px;font-size:12px}
+      h1{font-size:18px;margin:0 0 4px;color:#0B1E3D}h2{font-size:13px;margin:18px 0 6px;color:#0B1E3D}
+      .meta{color:#475569;font-size:11px;margin-bottom:8px;line-height:1.6}
+      table{border-collapse:collapse;width:100%;margin-bottom:8px}
+      th{background:#0B1E3D;color:#fff;font-size:10px;padding:5px 6px;text-align:center}
+      td{border:1px solid #cbd5e1;padding:4px 6px;text-align:center;font-size:11px}
+      td:nth-child(2){text-align:left}
+      @media print{body{margin:10mm}}
+    </style></head><body><h1>${esc(d.title)}</h1><div class="meta">${d.meta.map(m=>`<b>${esc(m[0])}:</b> ${esc(m[1])}`).join(' &nbsp;·&nbsp; ')}</div>
+    ${d.blocks.map(b=>`<h2>${esc(b.name)}</h2>${tbl(b.rows)}`).join('')}
+    <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`;
+    const w = window.open('', '_blank');
+    if (!w) { toast('Pop-up disekat. Benarkan pop-up untuk cetak','error'); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+    logAct('Cetak rumusan: '+page); toast('Dibuka untuk cetak / Save as PDF ✓','success'); return;
+  }
+  const q = x => { x = String(x==null?'':x); return /[",\n]/.test(x) ? '"'+x.replace(/"/g,'""')+'"' : x; };
+  const lines = [[d.title]];
+  d.meta.forEach(m=>lines.push(m));
+  d.blocks.forEach(b=>{ lines.push([]); lines.push([b.name]); b.rows.forEach(r=>lines.push(r)); });
+  const csv = lines.map(r=>r.map(q).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download = `H2_Rumusan_${page}_${lvl}_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click(); logAct('Export rumusan: '+page); toast('Rumusan dieksport ✓','success');
 }
 
 // ── ADMIN USERS ───────────────────────────────────────────────
@@ -1640,7 +1840,7 @@ function renderAdminStats() {
 }
 function confirmReset() {
   if(!confirm('AMARAN: Semua data pelajar dipadam!')&&!confirm('Pasti?'))return;
-  students=[]; nextId=1; renderTable(); renderCG(); renderKPIs(); renderEW(); renderAdminStats();
+  pushUndo('Reset semua data'); students=[]; nextId=1; renderTable(); renderCG(); renderKPIs(); renderEW(); renderAdminStats();
   logAct('RESET data'); toast('Data dipadam','error');
 }
 
